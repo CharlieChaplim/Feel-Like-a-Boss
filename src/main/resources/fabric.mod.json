@@ -3,17 +3,17 @@
 	"id": "flab",
 	"version": "${version}",
 	"name": "Feel Like a Boss",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "An Ambientation Mod with Suport to CPM to increase Roleplay Quality in Minecraft",
 	"authors": [
-		"Me!"
+		"LoriIsDead"
 	],
 	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"homepage": "https://loriisdead.itch.io/",
+		"sources": "https://github.com/CharlieChaplim/Feel-Like-a-Boss"
 	},
 	"license": "CC0-1.0",
 	"icon": "assets/flab/icon.png",
-	"environment": "*",
+	"environment": "client",
 	"entrypoints": {
 		"main": [
 			"lori.flab.FeelLikeABoss"
@@ -23,7 +23,6 @@
 		]
 	},
 	"mixins": [
-		"flab.mixins.json",
 		{
 			"config": "flab.client.mixins.json",
 			"environment": "client"
