@@ -20,6 +20,9 @@
 		],
 		"client": [
 			"lori.flab.client.FeelLikeABossClient"
+		],
+		"cpmapi": [
+			"lori.flab.compat.cpm.CPMCompat"
 		]
 	},
 	"mixins": [
@@ -33,5 +36,8 @@
 		"minecraft": "~26.1.2",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"cpm": "*"
 	}
 }

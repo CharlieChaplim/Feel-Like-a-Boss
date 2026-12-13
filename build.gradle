@@ -9,6 +9,12 @@ repositories {
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
+	repositories {
+    maven {
+        name = "tom5454 maven"
+        url = "https://raw.githubusercontent.com/tom5454/maven/main"
+    }
+}
 }
 
 loom {
@@ -29,6 +35,11 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Compila contra a API sem embutir o mod no seu .jar final
+    compileOnly files("libs/CustomPlayerModels.jar") // ajuste para o nome exato do seu .jar
+    // Carrega o CPM automaticamente ao rodar o runClient / runServer
+    runtimeOnly files("libs/CustomPlayerModels.jar")
 }
 
 processResources {
