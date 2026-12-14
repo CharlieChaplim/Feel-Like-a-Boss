@@ -2,14 +2,14 @@
 	"schemaVersion": 1,
 	"id": "flab",
 	"version": "${version}",
-	"name": "Feel Like a Boss",
-	"description": "An Ambientation Mod with Suport to CPM to increase Roleplay Quality in Minecraft",
+	"name": "This Isn't Even My Final Form",
+	"description": "Automatically toggle Customizable Player Models layers using inventory slots, item triggers, and priority rules—no gesture wheel required.",
 	"authors": [
 		"LoriIsDead"
 	],
 	"contact": {
 		"homepage": "https://loriisdead.itch.io/",
-		"sources": "https://github.com/CharlieChaplim/Feel-Like-a-Boss"
+		"sources": "https://github.com/CharlieChaplim/This-Isnt-Even-My-Final-Form"
 	},
 	"license": "CC0-1.0",
 	"icon": "assets/flab/icon.png",

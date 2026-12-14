@@ -33,7 +33,6 @@ public class FlabConfig {
             List<LayerRule> loaded = GSON.fromJson(reader, listType);
             rules = loaded != null ? loaded : new ArrayList<>();
 
-            // Migra regras antigas que usavam 'targetSlot' único
             for (LayerRule rule : rules) {
                 if (rule.targetSlots == null) {
                     rule.targetSlots = new ArrayList<>();
@@ -44,9 +43,26 @@ public class FlabConfig {
                     }
                     rule.targetSlot = null;
                 }
-                if (rule.action == null) rule.action = LayerRule.RuleAction.ACTIVATE;
+
+                if (rule.layerActions == null) {
+                    rule.layerActions = new ArrayList<>();
+                }
+                // Migra regras antigas que tinham apenas 1 cpmLayerName
+                if (rule.cpmLayerName != null) {
+                    if (!rule.cpmLayerName.isBlank()) {
+                        boolean turnOn = (rule.action != LayerRule.RuleAction.DEACTIVATE);
+                        rule.layerActions.add(new LayerAction(rule.cpmLayerName, turnOn));
+                    }
+                    rule.cpmLayerName = null;
+                    rule.action = null;
+                }
+                if (rule.layerActions.isEmpty()) {
+                    rule.layerActions.add(new LayerAction("", true));
+                }
+
                 if (rule.slotMatchMode == null) rule.slotMatchMode = LayerRule.SlotMatchMode.ALL;
                 if (rule.heldCondition == null) rule.heldCondition = LayerRule.HeldCondition.ANY;
+                if (rule.triggers == null) rule.triggers = new ArrayList<>();
             }
         } catch (Exception e) {
             e.printStackTrace();

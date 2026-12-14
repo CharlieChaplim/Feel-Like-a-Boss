@@ -26,16 +26,21 @@ public class TriggerMatcher {
 
     public static boolean isSlotCurrentlyHeld(Inventory inv, int targetSlot) {
         if (targetSlot == -1 || targetSlot == 40) {
-            return true; // Mão ativa ou Offhand estão sempre em mãos
+            return true;
         }
         if (targetSlot >= 0 && targetSlot <= 8) {
             return inv.getSelectedSlot() == targetSlot;
         }
-        return false; // Inventário interno (9..35) e armadura (36..39) não ficam na mão
+        return false;
     }
 
     public static boolean matchesRule(Inventory inv, LayerRule rule) {
-        if (!rule.enabled || rule.cpmLayerName == null || rule.cpmLayerName.isBlank()) {
+        if (!rule.enabled || rule.layerActions == null || rule.layerActions.isEmpty()) {
+            return false;
+        }
+        boolean hasValidLayer = rule.layerActions.stream()
+            .anyMatch(a -> a.layerName != null && !a.layerName.isBlank());
+        if (!hasValidLayer) {
             return false;
         }
         if (rule.triggers == null || rule.triggers.isEmpty()) {
@@ -51,10 +56,10 @@ public class TriggerMatcher {
             boolean slotPassed = matchesSingleSlot(inv, slotIndex, rule);
 
             if (requireAll && !slotPassed) {
-                return false; // Modo E: se um slot falhar, a regra inteira falha
+                return false;
             }
             if (!requireAll && slotPassed) {
-                return true;  // Modo OU: se um slot passar, a regra já ativa
+                return true;
             }
         }
 
@@ -62,7 +67,6 @@ public class TriggerMatcher {
     }
 
     private static boolean matchesSingleSlot(Inventory inv, int slotIndex, LayerRule rule) {
-        // 1. Verifica condição de estar segurando ou não o item daquele slot
         boolean isHeld = isSlotCurrentlyHeld(inv, slotIndex);
         if (rule.heldCondition == LayerRule.HeldCondition.HELD && !isHeld) {
             return false;
@@ -71,7 +75,6 @@ public class TriggerMatcher {
             return false;
         }
 
-        // 2. Verifica o item no slot e todos os triggers configurados
         ItemStack stack = getStackInConfiguredSlot(inv, slotIndex);
         if (stack.isEmpty()) {
             return false;

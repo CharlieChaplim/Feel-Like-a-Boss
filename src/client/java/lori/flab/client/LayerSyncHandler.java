@@ -1,15 +1,19 @@
 package lori.flab.client;
 
 import lori.flab.client.config.FlabConfig;
+import lori.flab.client.config.LayerAction;
 import lori.flab.client.config.LayerRule;
 import lori.flab.client.config.TriggerMatcher;
 import lori.flab.compat.cpm.CPMCompat;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -28,22 +32,34 @@ public class LayerSyncHandler {
     }
 
     private static void onClientTick(Minecraft client) {
-        if (client.player == null || !CPMCompat.isLoaded()) return;
+        LocalPlayer player = client.player;
+        if (player == null || !CPMCompat.isLoaded()) return;
 
         Set<String> allTrackedLayers = new HashSet<>(ACTIVE_LAYERS.keySet());
-        Set<String> activatedLayers = new HashSet<>();
-        Set<String> deactivatedLayers = new HashSet<>();
+        List<LayerRule> matchingRules = new ArrayList<>();
 
         for (LayerRule rule : FlabConfig.getRules()) {
-            if (rule.cpmLayerName == null || rule.cpmLayerName.isBlank()) continue;
-            allTrackedLayers.add(rule.cpmLayerName);
-
-            if (TriggerMatcher.matchesRule(client.player.getInventory(), rule)) {
-                if (rule.action == LayerRule.RuleAction.DEACTIVATE) {
-                    deactivatedLayers.add(rule.cpmLayerName);
-                } else {
-                    activatedLayers.add(rule.cpmLayerName);
+            if (rule.layerActions != null) {
+                for (LayerAction action : rule.layerActions) {
+                    if (action.layerName != null && !action.layerName.isBlank()) {
+                        allTrackedLayers.add(action.layerName);
+                    }
                 }
+            }
+            if (TriggerMatcher.matchesRule(player.getInventory(), rule)) {
+                matchingRules.add(rule);
+            }
+        }
+
+        // Ordena da MAIOR prioridade para a MENOR prioridade
+        matchingRules.sort((a, b) -> Integer.compare(b.priority, a.priority));
+
+        // Resolve o estado final de cada Layer respeitando a prioridade
+        Map<String, Boolean> resolvedStates = new HashMap<>();
+        for (LayerRule rule : matchingRules) {
+            for (LayerAction action : rule.layerActions) {
+                if (action.layerName == null || action.layerName.isBlank()) continue;
+                resolvedStates.putIfAbsent(action.layerName, action.turnOn);
             }
         }
 
@@ -53,8 +69,7 @@ public class LayerSyncHandler {
         }
 
         for (String layer : allTrackedLayers) {
-            // Só fica ligada se alguma regra ACTIVATE bateu E nenhuma regra DEACTIVATE forçou desligar
-            boolean shouldBeOn = activatedLayers.contains(layer) && !deactivatedLayers.contains(layer);
+            boolean shouldBeOn = resolvedStates.getOrDefault(layer, false);
             boolean wasOn = ACTIVE_LAYERS.getOrDefault(layer, false);
 
             if (shouldBeOn != wasOn || (shouldBeOn && forceResync)) {

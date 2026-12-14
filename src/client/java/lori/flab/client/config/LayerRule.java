@@ -1,52 +1,53 @@
 package lori.flab.client.config;
 
+import org.jspecify.annotations.NonNull;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 public class LayerRule {
     public enum RuleAction {
-        ACTIVATE("Ação: Ligar"),
-        DEACTIVATE("Ação: Desligar");
-
-        public final String displayName;
-        RuleAction(String displayName) { this.displayName = displayName; }
+        ACTIVATE,
+        DEACTIVATE
     }
 
     public enum SlotMatchMode {
-        ALL("Slots: Todos (E)"),
-        ANY("Slots: Qualquer (OU)");
+        ALL("gui.flab.slot_mode.all"),
+        ANY("gui.flab.slot_mode.any");
 
-        public final String displayName;
-        SlotMatchMode(String displayName) { this.displayName = displayName; }
+        public final @NonNull String translationKey;
+        SlotMatchMode(@NonNull String translationKey) { this.translationKey = translationKey; }
     }
 
     public enum HeldCondition {
-        ANY("Segurando: Tanto faz"),
-        HELD("Segurando: Sim"),
-        NOT_HELD("Segurando: Não");
+        ANY("gui.flab.held.any"),
+        HELD("gui.flab.held.held"),
+        NOT_HELD("gui.flab.held.not_held");
 
-        public final String displayName;
-        HeldCondition(String displayName) { this.displayName = displayName; }
+        public final @NonNull String translationKey;
+        HeldCondition(@NonNull String translationKey) { this.translationKey = translationKey; }
     }
 
     public String id = UUID.randomUUID().toString();
-    public String ruleName = "Nova Regra";
+    public String ruleName = "Rule";
     public boolean enabled = true;
 
-    public RuleAction action = RuleAction.ACTIVATE;
+    public int priority = 0;
+
     public SlotMatchMode slotMatchMode = SlotMatchMode.ALL;
     public HeldCondition heldCondition = HeldCondition.ANY;
 
-    /** Lista de slots monitorados (-1 = Mão Ativa, 0..8 = Hotbar, 9..35 = Inv, 36..39 = Armadura, 40 = Offhand) */
-    public List<Integer> targetSlots = new ArrayList<>(List.of(0));
-
-    /** Campo legado mantido apenas para migrar regras antigas automaticamente */
-    public Integer targetSlot = null;
-
-    /** Nome exato da Layer configurada no Customizable Player Models */
-    public String cpmLayerName = "";
-
-    /** Todos os triggers desta lista precisam passar para validar o item do slot */
+    public List<Integer> targetSlots = new ArrayList<>();
+    public List<LayerAction> layerActions = new ArrayList<>();
     public List<ItemTrigger> triggers = new ArrayList<>();
+
+    public Integer targetSlot = null;
+    public String cpmLayerName = null;
+    public RuleAction action = null;
+
+    public LayerRule() {
+        targetSlots.add(0);
+        layerActions.add(new LayerAction("", true));
+    }
 }
